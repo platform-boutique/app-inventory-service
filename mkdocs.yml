@@ -15,6 +15,7 @@ nav:
       - "1. One Postgres per service": adr/0001-one-postgres-per-service.md
       - "2. Reservations with expiry": adr/0002-reservations-with-expiry.md
       - "3. Seed inserts only missing products": adr/0003-seed-inserts-only-missing-products.md
+      - "4. Logs from stdout": adr/0004-logs-from-stdout.md
 theme:
   name: material
   features:

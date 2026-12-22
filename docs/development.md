@@ -2,6 +2,21 @@
 
 Requirements: Go 1.26 (`GOTOOLCHAIN=auto` fetches the toolchain from `go.mod`), Docker for integration tests, `grpcurl`, `golangci-lint` v2.
 
+Checks of 2026-12-22 for the log switch and JSON-only console ([decision 4](adr/0004-logs-from-stdout.md); branch `final/inventory-service`, `GOTOOLCHAIN=auto`, Go 1.26.11):
+
+| Command | Result |
+|---|---|
+| `gofmt -l .`, `go vet ./...`, `go vet -tags integration ./...`, `go mod tidy -diff` | clean |
+| `go test -race -count=1 ./...` | passed (64 top-level tests; coverage `cmd/server` 8.1%, `internal/inventory` 42.6%, `internal/obs` 88.4%); `TestLogPushSwitch` shows no log record reaches a fake OTLP collector with `OTEL_LOGS_EXPORTER=none` while spans and metrics do |
+| `go test -race -count=1 -tags integration ./...` with a throwaway `postgres:17-alpine` | passed (22 integration tests, none skipped) |
+| `golangci-lint run ./...` and `--build-tags integration` (v2.14.0) | 0 issues both times |
+| `gosec -exclude-generated ./...` | 0 issues |
+| `govulncheck ./...` (built with Go 1.26.11) | **5 findings, none from this change**: GO-2026-7037, 7039, 7049, 7051, 7052 in the standard library of Go 1.26.11 (fixed in 1.26.12) and `golang.org/x/net` v0.62.0 (fixed in v0.64.0); `main` has the same |
+| `docker build --platform linux/amd64`, `trivy image --severity CRITICAL,HIGH` (0.76.0) | Alpine layer 0 findings (with `apk upgrade`); the Go binary has the same 5 HIGH findings as `govulncheck` (CVE-2026-97044, 97048, 97049, 97053), so Trivy exits 1 until the toolchain and `x/net` are raised |
+| `mkdocs build --strict` (mkdocs 1.6.1, mkdocs-techdocs-core 1.7.1), link check of `platform-demo-workflows` | passed, 0 broken links |
+| `local/check-logs.py` against the image on `main` and on the branch (database, collector with Loki, `grpcurl` traffic) | startup and normal traffic pass on both; with the collector stopped for 130 s `main` writes 18 to 20 plain-text SDK lines per service to stderr and fails the JSON rule, the branch writes none and passes; with `OTEL_LOGS_EXPORTER=none` Loki holds 0 records of the service, unset it holds 25 for the three services, and the collector receives the same spans and metric batches in both cases. A runtime dump (`SIGQUIT`) is still plain text (the runtime writes it). |
+| Injected panic in `main` and in the `watchDatabase` goroutine (a scratch copy with a `panic()`, not committed) | `main`: JSON line plus a runtime dump (7 to 9 stderr lines), exit 2; branch: one JSON line with `stack`, exit 2 |
+
 Commands run on 2026-11-13 for the standards change (host: Go 1.22 with `GOTOOLCHAIN=auto` selecting 1.26.10):
 
 | Command | Result |

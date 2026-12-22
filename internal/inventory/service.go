@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"inventory-service/internal/obs"
 	pb "inventory-service/proto"
 
 	"github.com/sirupsen/logrus"
@@ -196,6 +197,7 @@ func (s *Service) RunSweeper(ctx context.Context) {
 	s.bg.Add(1)
 	go func() {
 		defer s.bg.Done()
+		defer obs.LogPanic(s.log) // a panic here is one JSON line, not the runtime's dump
 		t := time.NewTicker(s.sweepEvery)
 		defer t.Stop()
 		for {
