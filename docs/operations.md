@@ -32,7 +32,9 @@ Measured: with OTLP and Pyroscope pointed at a listener that never answers (and 
 | Restart | stock is NOT reset: the seed only inserts products without a row |
 | Checkout dies after `Reserve` | the hold expires after `RESERVATION_TTL` (default 15 m) and the stock returns by the next call touching the products or by the sweep |
 | Invalid `RESERVATION_TTL`, `SWEEP_INTERVAL` | process exits at start-up |
-| Collector unreachable | telemetry export fails in the background (bounded queues, spans and logs are dropped); start-up does not depend on it; the flush on SIGTERM is cut off after 4 s |
+| Handler panic | turned into `INTERNAL` by a recovery interceptor and logged with `stack`; the process keeps running |
+| Panic in `main` or in a goroutine of the service (the sweeper too) | one JSON line (`panic`, `error`, `stack`), exit code 2, no runtime dump |
+| Collector unreachable | telemetry export fails in the background (bounded queues, spans and logs are dropped), `opentelemetry error` warnings (one per kind and minute); start-up does not depend on it; the flush on SIGTERM is cut off after 4 s |
 
 ## Clock behaviour
 

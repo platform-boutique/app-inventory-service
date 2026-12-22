@@ -14,4 +14,4 @@ A gRPC service that owns the stock of the Everly shop: how many pieces of each p
 | Called by | checkout-service, frontend |
 | Status | shared CI pipeline with Publish; Helm chart in platform-demo-helm; not deployed in any environment yet |
 
-Pages: [architecture](architecture.md), [API](api.md), [configuration](configuration.md), [observability](observability.md), [operations](operations.md), [development](development.md), [decisions](adr/0001-one-postgres-per-service.md).
+Pages: [architecture](architecture.md), [API](api.md), [configuration](configuration.md), [observability](observability.md), [operations](operations.md), [development](development.md), [decisions](adr/0001-one-postgres-per-service.md) (the latest: [logs from stdout](adr/0004-logs-from-stdout.md)).
